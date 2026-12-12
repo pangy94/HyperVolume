@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Needed only to show app names/icons in the live "正在播放" list. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+
+    <application
+        android:allowBackup="false"
+        android:description="@string/app_desc"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".AppPickerActivity"
+            android:exported="false"
+            android:label="选择应用" />
+
+        <!--
+            Read-only bridge used by the system_server hook to fetch the configuration.
+            export=true is required because system_server is a different process; the
+            provider itself rejects any caller that is not the module, system or shell.
+        -->
+        <provider
+            android:name=".ConfigProvider"
+            android:authorities="com.hypervolume.config"
+            android:enabled="true"
+            android:exported="true" />
+    </application>
+</manifest>

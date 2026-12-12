@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HyperVolume</string>
+    <string name="app_desc">HyperVolume：多应用同时发声时压低后台应用，只调整播放器增益，不改系统音量档位。</string>
+    <string name="scene_editor_title">编辑场景</string>
+</resources>

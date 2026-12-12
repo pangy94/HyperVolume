@@ -1,0 +1,29 @@
+# Build artifacts
+build/
+dist/
+app/build/
+local.properties
+
+# Local toolchain (large, machine specific)
+tools/downloads/
+tools/jdk/
+tools/android-sdk/
+tools/gradle/
+tools/gradle-home/
+tools/debug.keystore
+tools/inspect/
+
+# IDE
+.idea/
+*.iml
+.gradle/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Local diagnostics / private captures
+hs_err_pid*.log
+build-chrome-profile/
+research/
+docs/verify/

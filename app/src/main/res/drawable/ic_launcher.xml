@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+
+    <!-- rounded dark background -->
+    <path
+        android:pathData="M28,0H100Q128,0 128,28V100Q128,128 100,128H28Q0,128 0,100V28Q0,0 28,0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="16"
+                android:startY="8"
+                android:endX="112"
+                android:endY="120">
+                <item android:offset="0" android:color="#FF1E293B" />
+                <item android:offset="1" android:color="#FF0F172A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- speaker body -->
+    <path
+        android:pathData="M36,55C36,52.5 38,50.5 40.5,50.5H52C53.5,50.5 55,50 56.5,48.5L65,40C68,37 72,38.5 72,42.5V85.5C72,89.5 68,91 65,88L56.5,79.5C55,78 53.5,77.5 52,77.5H40.5C38,77.5 36,75.5 36,73V55Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="40"
+                android:startY="40"
+                android:endX="92"
+                android:endY="88">
+                <item android:offset="0" android:color="#FF67E8F9" />
+                <item android:offset="1" android:color="#FF3B82F6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- sound waves -->
+    <path
+        android:pathData="M80,56C85,61 85,67 80,72"
+        android:fillColor="#00000000"
+        android:strokeColor="#FF67E8F9"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M89,48C96,56 96,72 89,80"
+        android:fillColor="#00000000"
+        android:strokeColor="#8C67E8F9"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+</vector>
