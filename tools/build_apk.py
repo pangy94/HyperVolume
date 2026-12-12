@@ -47,7 +47,12 @@ OUT_NAME = f"HyperVolume-{VERSION_NAME}.apk"
 
 
 def run(cmd, **kwargs):
-    printable = " ".join(f'"{c}"' if " " in c else c for c in cmd)
+    def display(c):
+        if c.startswith("pass:"):
+            return "pass:***"
+        return f'"{c}"' if " " in c else c
+
+    printable = " ".join(display(c) for c in cmd)
     print(f"$ {printable}", flush=True)
     proc = subprocess.run(cmd, capture_output=True, text=True,
                           encoding="utf-8", errors="replace", cwd=ROOT, **kwargs)
@@ -168,8 +173,29 @@ def package_apk(resources_apk, classes_dex):
     return merged
 
 
+def load_signing():
+    props_path = abs_of("keystore.properties")
+    if os.path.exists(props_path):
+        props = {}
+        for line in open(props_path, encoding="utf-8"):
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            props[k.strip()] = v.strip()
+        store = abs_of(props.get("storeFile", "") or "keystore/hypervolume-release.jks")
+        if os.path.exists(store):
+            print("signing: release keystore", os.path.basename(store))
+            return (store, props.get("storePassword", ""),
+                    props.get("keyAlias", "hypervolume"),
+                    props.get("keyPassword", ""))
+    print("signing: debug keystore (no keystore.properties)")
+    return (KEYSTORE, "android", "androiddebugkey", "android")
+
+
 def sign_and_align(merged):
-    if not os.path.exists(abs_of(KEYSTORE)):
+    store, store_pass, alias, key_pass = load_signing()
+    if not os.path.exists(abs_of(KEYSTORE)) and store == KEYSTORE:
         run([
             KEYTOOL, "-genkeypair",
             "-keystore", KEYSTORE,
@@ -184,14 +210,14 @@ def sign_and_align(merged):
     final = f"{OUT}/{OUT_NAME}"
     run([
         JAVA, "-jar", APKSIGNER_JAR, "sign",
-        "--ks", KEYSTORE,
-        "--ks-pass", "pass:android",
-        "--key-pass", "pass:android",
-        "--ks-key-alias", "androiddebugkey",
+        "--ks", store,
+        "--ks-pass", "pass:" + store_pass,
+        "--key-pass", "pass:" + key_pass,
+        "--ks-key-alias", alias,
         "--out", final,
         aligned,
     ])
-    run([JAVA, "-jar", APKSIGNER_JAR, "verify", "--verbose", final])
+    run([JAVA, "-jar", APKSIGNER_JAR, "verify", "--print-certs", final])
     return final
 
 

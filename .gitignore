@@ -11,6 +11,8 @@ tools/android-sdk/
 tools/gradle/
 tools/gradle-home/
 tools/debug.keystore
+keystore.properties
+keystore/
 tools/inspect/
 
 # IDE
@@ -21,9 +23,3 @@ tools/inspect/
 # OS
 Thumbs.db
 .DS_Store
-
-# Local diagnostics / private captures
-hs_err_pid*.log
-build-chrome-profile/
-research/
-docs/verify/
