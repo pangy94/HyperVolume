@@ -1,4 +1,4 @@
-import com.hypervolume.Config;
+import io.github.pangy94.hypervolume.Config;
 
 import org.json.JSONException;
 import org.json.JSONObject;

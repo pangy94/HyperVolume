@@ -1,4 +1,4 @@
-package com.hypervolume;
+package io.github.pangy94.hypervolume;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -489,7 +489,9 @@ public class MainActivity extends Activity {
 
         String diag = readDiag();
         long ts = parseLong(extract(diag, "ts="), 0L);
-        boolean fresh = ts > 0 && System.currentTimeMillis() - ts < 15_000L;
+        String diagPkg = extract(diag, "pkg=");
+        boolean fresh = ts > 0 && System.currentTimeMillis() - ts < 15_000L
+                && Bridge.PKG.equals(diagPkg);
         String play = extract(diag, "play=");
         int playing = count(play);
         String duck = extract(diag, "duck=");

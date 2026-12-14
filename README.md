@@ -4,7 +4,7 @@
 
 - 适用：Android 16/17 + HyperOS / AOSP
 - 框架：libxposed API 102（LSPosed 2.1+ / Vector）
-- 版本：3.2.4（控制状态机 + 微信语音静音选项，MIUIX 双页界面）
+- 版本：3.3.0（控制状态机 + 微信语音静音选项，MIUIX 双页界面）
 
 ## 规则（3.0 状态机）
 
@@ -34,9 +34,14 @@
 - 底栏只放「主页 / 关于」两个 tab，选中项浅蓝胶囊；页面滚动内容避让底栏；
 - 压低数值可点击手动输入（5–80），滑杆拖动与快捷档使用系统 SEGMENT_TICK 震动，并跟随系统触感开关；关闭系统震动时不再反馈。
 
+## 包名
+
+- 包名：io.github.pangy94.hypervolume
+- 从旧版 com.hypervolume 升级需要先卸载旧版，再安装 3.3.0，并在 LSPosed 重新勾选作用域。
+
 ## 安装
 
-1. 安装 `dist/HyperVolume-3.2.4.apk`；
+1. 安装 `dist/HyperVolume-3.3.0.apk`；
 2. LSPosed → 模块 → 启用「HyperVolume」；
 3. 作用域勾选 **系统框架**（`system`）和 **Android 系统**（`android`）；
 4. **首次启用重启一次**；

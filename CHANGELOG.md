@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.3.0
+- Application ID changed to io.github.pangy94.hypervolume for the LSPosed module
+  repository. The old com.hypervolume build must be uninstalled before installing
+  this version, and the LSPosed scope must be enabled again.
+- Heartbeat now carries the module package; the app ignores heartbeat data written by
+  another package/old build, so a stale module cannot make the new app look active.
+- Includes the 3.2.4 landscape volume-gesture fix.
+
 ## 3.2.4
 - Fix in-app landscape volume gestures (Douyin/video apps): allow relative
   `adjustStreamVolume` / `adjustSuggestedStreamVolume` calls while still blocking

@@ -1,4 +1,4 @@
-import com.hypervolume.DuckPolicy;
+import io.github.pangy94.hypervolume.DuckPolicy;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

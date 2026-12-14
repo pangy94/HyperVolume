@@ -3,16 +3,16 @@ plugins {
 }
 
 android {
-    namespace = "com.hypervolume"
+    namespace = "io.github.pangy94.hypervolume"
     compileSdk = 37
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.hypervolume"
+        applicationId = "io.github.pangy94.hypervolume"
         minSdk = 31
         targetSdk = 37
-        versionCode = 76
-        versionName = "3.2.4"
+        versionCode = 77
+        versionName = "3.3.0"
     }
 
     buildTypes {

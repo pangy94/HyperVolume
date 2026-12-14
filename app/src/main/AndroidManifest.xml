@@ -35,7 +35,7 @@
         -->
         <provider
             android:name=".ConfigProvider"
-            android:authorities="com.hypervolume.config"
+            android:authorities="io.github.pangy94.hypervolume.config"
             android:enabled="true"
             android:exported="true" />
     </application>

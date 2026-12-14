@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HyperVolume"
+rootProject.name = "MultiVolumeAdaptive"
 include(":app")
