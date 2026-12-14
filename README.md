@@ -4,7 +4,7 @@
 
 - 适用：Android 16/17 + HyperOS / AOSP
 - 框架：libxposed API 102（LSPosed 2.1+ / Vector）
-- 版本：3.2.0（控制状态机 + 微信语音静音选项，MIUIX 双页界面）
+- 版本：3.2.4（控制状态机 + 微信语音静音选项，MIUIX 双页界面）
 
 ## 规则（3.0 状态机）
 
@@ -36,7 +36,7 @@
 
 ## 安装
 
-1. 安装 `dist/HyperVolume-3.2.0.apk`；
+1. 安装 `dist/HyperVolume-3.2.4.apk`；
 2. LSPosed → 模块 → 启用「HyperVolume」；
 3. 作用域勾选 **系统框架**（`system`）和 **Android 系统**（`android`）；
 4. **首次启用重启一次**；
@@ -58,7 +58,7 @@
 
 ```powershell
 py -3 tools\build_apk.py
-# dist/HyperVolume-3.2.0.apk
+# dist/HyperVolume-3.2.4.apk
 
 tools\jdk\bin\javac.exe -encoding UTF-8 -classpath "build/classes;tools/android-sdk/platforms/android-37.2/android.jar" -d build/test-classes tools/tests/LogicTest.java
 tools\jdk\bin\java.exe -cp "build/test-classes;build/classes;tools/android-sdk/platforms/android-37.2/android.jar" LogicTest

@@ -503,16 +503,19 @@ public class MainActivity extends Activity {
         int stateColor;
         String state;
         boolean ok = false;
-        if (!cfg.enabled) {
-            state = "已暂停";
+        if (!fresh) {
+            state = "模块未加载";
             stateColor = Ui.WARN;
-        } else if (fresh) {
+        } else if (!cfg.enabled) {
+            state = "总开关关闭";
+            stateColor = Ui.WARN;
+        } else if (!cfg.duck.enabled) {
+            state = "压低已关闭";
+            stateColor = Ui.WARN;
+        } else {
             state = "已生效";
             stateColor = Ui.GOOD;
             ok = true;
-        } else {
-            state = "未生效";
-            stateColor = Ui.WARN;
         }
         if (heroStatus != null) {
             heroStatus.setText(state);
@@ -548,10 +551,6 @@ public class MainActivity extends Activity {
                 text = "检测到 " + playing + " 个播放器，等待新应用接管";
             } else {
                 text = "当前没有播放器";
-            }
-            String err = extract(diag, "dErr=");
-            if (err != null && !err.isEmpty() && !err.equals("-")) {
-                text += "\n底层：" + err;
             }
             duckStatus.setText(text);
         }

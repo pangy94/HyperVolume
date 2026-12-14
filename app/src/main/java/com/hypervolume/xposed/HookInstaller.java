@@ -14,6 +14,9 @@ import io.github.libxposed.api.XposedModule;
 final class HookInstaller {
 
     private static final String TAG = "HyperVolume";
+    /** Non-zero while a user-style relative volume adjustment is executing. */
+    private static final ThreadLocal<Integer> VOLUME_ADJUST_DEPTH =
+            ThreadLocal.withInitial(() -> 0);
 
     private HookInstaller() {
     }
@@ -44,7 +47,8 @@ final class HookInstaller {
                             Object first = args.isEmpty() ? null : args.get(0);
                             if (first instanceof Integer
                                     && (Integer) first == android.media.AudioManager.STREAM_MUSIC
-                                    && !canChangeMediaVolume()) {
+                                    && !canChangeMediaVolume()
+                                    && VOLUME_ADJUST_DEPTH.get() == 0) {
                                 Engine.noteVolumeBlocked();
                                 return null;
                             }
@@ -53,6 +57,41 @@ final class HookInstaller {
                 module.deoptimize(m);
             } catch (Throwable t) {
                 module.log(Log.WARN, TAG, idPrefix + " setStreamVolume hook failed", t);
+            }
+        }
+    }
+
+    /**
+     * Relative adjustments (volume keys, in-app swipe gestures) arrive through
+     * adjustStreamVolume/adjustSuggestedStreamVolume, which internally calls
+     * setStreamVolume. Mark that call chain so the guard does not mistake it for an
+     * app forcing an absolute volume.
+     */
+    private static void installAdjustGuard(XposedModule module, Class<?> owner, String idPrefix) {
+        int index = 0;
+        for (Method m : owner.getDeclaredMethods()) {
+            String name = m.getName();
+            if (!"adjustStreamVolume".equals(name)
+                    && !"adjustSuggestedStreamVolume".equals(name)) {
+                continue;
+            }
+            final int hookId = index++;
+            try {
+                module.hook(m)
+                        .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                        .setId(idPrefix + "-adjust-" + hookId)
+                        .intercept(chain -> {
+                            int depth = VOLUME_ADJUST_DEPTH.get();
+                            VOLUME_ADJUST_DEPTH.set(depth + 1);
+                            try {
+                                return chain.proceed();
+                            } finally {
+                                VOLUME_ADJUST_DEPTH.set(depth);
+                            }
+                        });
+                module.deoptimize(m);
+            } catch (Throwable t) {
+                module.log(Log.WARN, TAG, idPrefix + " adjust hook failed", t);
             }
         }
     }
@@ -156,6 +195,7 @@ final class HookInstaller {
             // Some media apps (Douyin) force STREAM_MUSIC to 50% when they open or unmute.
             // Keep system volume under the user's control: only system UI, settings and shell
             // may write it; ordinary app writes are ignored while the module is enabled.
+            installAdjustGuard(module, audioService, "audio-service");
             installVolumeGuard(module, audioService, "audio-service");
             try {
                 Class<?> binderService = classLoader

@@ -11,8 +11,8 @@ android {
         applicationId = "com.hypervolume"
         minSdk = 31
         targetSdk = 37
-        versionCode = 72
-        versionName = "3.2.0"
+        versionCode = 76
+        versionName = "3.2.4"
     }
 
     buildTypes {
