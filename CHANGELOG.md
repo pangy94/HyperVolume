@@ -1,14 +1,11 @@
 # Changelog
 
 ## 3.5.3
-- Add a quick restart button at the top-right of Home. Tapping it opens a floating
-  bottom card with a "系统框架" checkbox; confirming soft-restarts the framework via
-  root, so a changed LSPosed scope takes effect without rebooting the whole phone.
-- The restart card is now a floating inset card (rounded on all corners, margins on
-  every side) instead of a full-width bottom sheet; it shows a single-line warning
-  and only the one scope that HyperVolume actually uses.
-- Remove the About → 支持 → 重启作用域 row; the quick restart entry now lives only
-  at the top-right of Home.
+- Add a quick restart entry at the top-right of Home. Confirming soft-restarts the
+  Android framework via root, so a changed LSPosed scope takes effect without
+  rebooting the phone. The kernel is not rebooted, but apps close while the
+  framework reloads; first use requires granting HyperVolume superuser access in
+  the root manager.
 - Remove the unused `android` scope from `scope.list` and clean README/help text so
   the install guide only asks for the System Framework scope.
 - Bump to 3.5.3 (versionCode 82).
