@@ -9,9 +9,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -138,63 +137,37 @@ public final class UiDialog {
         size(c, dialog);
     }
 
-    /**
-     * Floating bottom card for the LSPosed scope restart. The card is intentionally inset
-     * from every screen edge instead of being welded to the bottom of the window.
-     */
+    /** Standard centered dialog for the LSPosed scope restart, matching the Help dialog. */
     public static void restartScope(Context c, Runnable onRestart) {
-        Dialog dialog = new Dialog(c);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setCanceledOnTouchOutside(true);
-
-        FrameLayout root = new FrameLayout(c);
-        root.setOnClickListener(v -> dialog.dismiss());
-
-        LinearLayout card = Ui.column(c);
-        card.setBackground(Ui.roundRect(Ui.SURFACE, Ui.dp(c, 26), 0, 0));
-        card.setElevation(Ui.dp(c, 16));
-        card.setClickable(true);
-        card.setOnClickListener(v -> {
-            // Keep taps on the card from dismissing it through the dimmed root.
-        });
-        int padH = Ui.dp(c, 24);
-        card.setPadding(padH, Ui.dp(c, 20), padH, Ui.dp(c, 22));
-
-        TextView title = Ui.text(c, "重启作用域", 18, Ui.TEXT, true);
-        title.setGravity(Gravity.CENTER);
-        card.addView(title, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
+        LinearLayout card = card(c, "重启作用域");
         TextView hint = Ui.text(c,
-                "软重启会短暂黑屏并锁屏，未保存的应用状态可能丢失",
-                11.5f, Ui.DIM, false);
-        hint.setGravity(Gravity.CENTER);
+                "软重启会短暂黑屏并锁屏，未保存的应用状态可能丢失。",
+                13, Ui.DIM, false);
+        hint.setLineSpacing(Ui.dp(c, 3), 1f);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hlp.topMargin = Ui.dp(c, 6);
+        hlp.topMargin = Ui.dp(c, 10);
         card.addView(hint, hlp);
 
         final boolean[] checked = {true};
         Ui.CheckCircle check = Ui.checkCircle(c, 22);
         LinearLayout row = Ui.row(c);
-        row.setMinimumHeight(Ui.dp(c, 52));
-        row.setPadding(0, 0, 0, 0);
+        row.setMinimumHeight(Ui.dp(c, 44));
         row.setBackground(Ui.rippleMask(Ui.ACCENT,
                 Ui.roundRect(Ui.SURFACE, Ui.dp(c, 14), 0, 0)));
         row.setClickable(true);
         row.setContentDescription("系统框架，已勾选");
-        TextView label = Ui.text(c, "系统框架", 15, Ui.TEXT, true);
+        TextView label = Ui.text(c, "系统框架", 15, Ui.TEXT, false);
         row.addView(label, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         row.addView(check);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rlp.topMargin = Ui.dp(c, 16);
+        rlp.topMargin = Ui.dp(c, 14);
         card.addView(row, rlp);
 
         LinearLayout buttons = Ui.row(c);
         TextView cancel = Ui.bigButton(c, "取消", false);
-        cancel.setOnClickListener(v -> dialog.dismiss());
         LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         cancelLp.rightMargin = Ui.dp(c, 10);
@@ -204,9 +177,11 @@ public final class UiDialog {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        blp.topMargin = Ui.dp(c, 20);
+        blp.topMargin = Ui.dp(c, 18);
         card.addView(buttons, blp);
 
+        Dialog dialog = present(c, card);
+        cancel.setOnClickListener(v -> dialog.dismiss());
         row.setOnClickListener(v -> {
             checked[0] = !checked[0];
             check.setChecked(checked[0]);
@@ -223,37 +198,8 @@ public final class UiDialog {
                 onRestart.run();
             }
         });
-
-        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM);
-        clp.leftMargin = Ui.dp(c, 12);
-        clp.rightMargin = Ui.dp(c, 12);
-        clp.bottomMargin = Ui.dp(c, 10);
-        root.addView(card, clp);
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
-            int bottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
-            clp.bottomMargin = Ui.dp(c, 10) + bottom;
-            card.setLayoutParams(clp);
-            return insets;
-        });
-
-        dialog.setContentView(root);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            window.setDimAmount(0.55f);
-            window.setGravity(Gravity.BOTTOM);
-            window.setWindowAnimations(R.style.SheetAnimation);
-            window.setDecorFitsSystemWindows(false);
-        }
         dialog.show();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-        root.requestApplyInsets();
+        size(c, dialog);
     }
 
     // ------------------------------------------------------------------ internals
@@ -286,8 +232,34 @@ public final class UiDialog {
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             window.setDimAmount(0.55f);
             window.setGravity(Gravity.CENTER);
+            window.setDecorFitsSystemWindows(false);
         }
+        applyImmersiveBars(dialog);
+        dialog.setOnShowListener(d -> applyImmersiveBars(dialog));
         return dialog;
+    }
+
+    /** Dialog windows otherwise keep the opaque theme navigation bar instead of the page behind. */
+    private static void applyImmersiveBars(Dialog dialog) {
+        Window window = dialog.getWindow();
+        if (window == null) {
+            return;
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
+                | WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        window.setStatusBarContrastEnforced(false);
+        window.setNavigationBarContrastEnforced(false);
+        View decor = window.getDecorView();
+        WindowInsetsController controller = decor.getWindowInsetsController();
+        if (controller != null) {
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            // The dialog dims the page behind it, so light system-bar icons stay readable.
+            controller.setSystemBarsAppearance(0, light);
+        }
     }
 
     private static void size(Context c, Dialog dialog) {
