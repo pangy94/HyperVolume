@@ -1041,7 +1041,8 @@ public class MainActivity extends Activity {
         sb.append(numbered(new String[]{
                 "安装 APK。",
                 "LSPosed 启用模块，作用域只勾「系统框架」。",
-                "首次修改作用域后点主页右上角的快捷重启软重启（需 root），"
+                "首次修改作用域后点主页右上角的快捷重启，会重启 Android 系统框架"
+                        + "（需 root；类似重启手机，会出现开机动画并需要重新解锁），"
                         + "或手动重启手机；之后更新 APK 会自动热重载。"}, 1));
         UiDialog.show(this, "使用说明", sb, "知道了", null, null);
     }
@@ -1051,7 +1052,8 @@ public class MainActivity extends Activity {
         sb.append(numbered(new String[]{
                 "LSPosed → 模块 → 启用「HyperVolume」。",
                 "点进模块，作用域只勾「系统框架」。",
-                "首次修改后点主页右上角的快捷重启（需 root），或手动重启手机。",
+                "首次修改后点主页右上角的快捷重启（需 root；会重启 Android 系统框架，"
+                        + "类似重启手机），或手动重启手机。",
                 "概览页显示「已生效」。"}, 1));
         sb.append("\n仍无效：LSPosed → 日志，搜索 HyperVolume。");
         UiDialog.show(this, "检查 LSPosed 作用域", sb, "知道了", null, null);
