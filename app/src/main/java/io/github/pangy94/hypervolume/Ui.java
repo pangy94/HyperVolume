@@ -284,6 +284,64 @@ public final class Ui {
         return badge;
     }
 
+    /** Round checkbox used by the floating restart card. */
+    public static final class CheckCircle extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path checkPath = new Path();
+        private boolean checked = true;
+
+        CheckCircle(Context c) {
+            super(c);
+        }
+
+        public void setChecked(boolean value) {
+            if (checked != value) {
+                checked = value;
+                invalidate();
+            }
+        }
+
+        public boolean isChecked() {
+            return checked;
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth();
+            float h = getHeight();
+            float r = Math.min(w, h) / 2f;
+            paint.setStyle(Paint.Style.FILL);
+            if (checked) {
+                paint.setColor(ACCENT);
+                canvas.drawCircle(w / 2f, h / 2f, r, paint);
+                paint.setColor(Color.WHITE);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(w * 0.13f);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+                paint.setStrokeJoin(Paint.Join.ROUND);
+                checkPath.reset();
+                checkPath.moveTo(w * 0.30f, h * 0.52f);
+                checkPath.lineTo(w * 0.44f, h * 0.66f);
+                checkPath.lineTo(w * 0.72f, h * 0.36f);
+                canvas.drawPath(checkPath, paint);
+            } else {
+                paint.setColor(SURFACE_2);
+                canvas.drawCircle(w / 2f, h / 2f, r, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1f, dp(getContext(), 1.2f)));
+                paint.setColor(STROKE);
+                canvas.drawCircle(w / 2f, h / 2f, r - paint.getStrokeWidth() / 2f, paint);
+            }
+        }
+    }
+
+    public static CheckCircle checkCircle(Context c, float sizeDp) {
+        CheckCircle check = new CheckCircle(c);
+        check.setLayoutParams(new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
+        return check;
+    }
+
     public static TextView text(Context c, CharSequence s, float sp, int color, boolean bold) {
         TextView tv = new TextView(c);
         tv.setText(s);

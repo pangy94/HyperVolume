@@ -1,5 +1,50 @@
 # Changelog
 
+## 3.5.3
+- Add a quick restart button at the top-right of Home. Tapping it opens a floating
+  bottom card with a "系统框架" checkbox; confirming soft-restarts the framework via
+  root, so a changed LSPosed scope takes effect without rebooting the whole phone.
+- The restart card is now a floating inset card (rounded on all corners, margins on
+  every side) instead of a full-width bottom sheet; it shows a single-line warning
+  and only the one scope that HyperVolume actually uses.
+- Remove the About → 支持 → 重启作用域 row; the quick restart entry now lives only
+  at the top-right of Home.
+- Remove the unused `android` scope from `scope.list` and clean README/help text so
+  the install guide only asks for the System Framework scope.
+- Bump to 3.5.3 (versionCode 82).
+
+## 3.5.2
+- Add a "重启作用域" option under About → 支持. It uses root to soft-restart the
+  Android framework (zygote / system_server) so a newly selected LSPosed scope takes
+  effect without rebooting the whole phone. The phone kernel is not rebooted, but all
+  apps close while the framework reloads. First use requires granting HyperVolume
+  superuser access in the root manager (e.g. ReSukiSU / KernelSU); otherwise it
+  reports failure and a manual reboot is still required.
+
+## 3.5.1
+- Restore the 3.3.0 interface (Home / About pages, styles and wording); the
+  HyperOS-style redesign from 3.5.0 is withdrawn.
+- Keep the background update check from 3.5.0 (GitHub release metadata, at most once
+  per 6 hours). About → 支持 has a permanent "检测版本更新" row showing the current
+  version; when a newer release exists it gains a "有更新" badge, and tapping it opens
+  an update dialog whose "前往 GitHub 更新" button opens the corresponding GitHub
+  release page in a browser. No banner is shown.
+- Query both the official Xposed repository and the personal GitHub repository and
+  keep whichever release is newest, so a build published only on GitHub is still
+  detected even when the official repository lags behind.
+- Ducking behaviour is unchanged from 3.3.0.
+
+## 3.5.0
+- New HyperOS-style interface with two pages (Home / About); light and dark themes
+  reworked, spacing and corner radii unified.
+- The app now checks GitHub for a newer release in the background on launch (at most
+  once per 6 hours) and shows a banner on Home when one exists; About offers a manual
+  check and a direct link to the download page. The module itself does not access the
+  network.
+- The Home hero shows at a glance whether the module is active, how many apps are
+  playing, and how many are ducked.
+- Ducking behaviour is unchanged from 3.3.0.
+
 ## 3.3.0
 - Application ID changed to io.github.pangy94.hypervolume for the LSPosed module
   repository. The old com.hypervolume build must be uninstalled before installing

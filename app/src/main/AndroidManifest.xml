@@ -3,6 +3,9 @@
 
     <!-- Needed only to show app names/icons in the live "正在播放" list. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- Reads the published release metadata so the app can tell the user about updates. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="false"

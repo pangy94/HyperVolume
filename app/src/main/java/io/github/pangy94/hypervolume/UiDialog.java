@@ -9,6 +9,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -133,6 +136,124 @@ public final class UiDialog {
         pending = dialog;
         dialog.show();
         size(c, dialog);
+    }
+
+    /**
+     * Floating bottom card for the LSPosed scope restart. The card is intentionally inset
+     * from every screen edge instead of being welded to the bottom of the window.
+     */
+    public static void restartScope(Context c, Runnable onRestart) {
+        Dialog dialog = new Dialog(c);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCanceledOnTouchOutside(true);
+
+        FrameLayout root = new FrameLayout(c);
+        root.setOnClickListener(v -> dialog.dismiss());
+
+        LinearLayout card = Ui.column(c);
+        card.setBackground(Ui.roundRect(Ui.SURFACE, Ui.dp(c, 26), 0, 0));
+        card.setElevation(Ui.dp(c, 16));
+        card.setClickable(true);
+        card.setOnClickListener(v -> {
+            // Keep taps on the card from dismissing it through the dimmed root.
+        });
+        int padH = Ui.dp(c, 24);
+        card.setPadding(padH, Ui.dp(c, 20), padH, Ui.dp(c, 22));
+
+        TextView title = Ui.text(c, "重启作用域", 18, Ui.TEXT, true);
+        title.setGravity(Gravity.CENTER);
+        card.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView hint = Ui.text(c,
+                "软重启会短暂黑屏并锁屏，未保存的应用状态可能丢失",
+                11.5f, Ui.DIM, false);
+        hint.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = Ui.dp(c, 6);
+        card.addView(hint, hlp);
+
+        final boolean[] checked = {true};
+        Ui.CheckCircle check = Ui.checkCircle(c, 22);
+        LinearLayout row = Ui.row(c);
+        row.setMinimumHeight(Ui.dp(c, 52));
+        row.setPadding(0, 0, 0, 0);
+        row.setBackground(Ui.rippleMask(Ui.ACCENT,
+                Ui.roundRect(Ui.SURFACE, Ui.dp(c, 14), 0, 0)));
+        row.setClickable(true);
+        row.setContentDescription("系统框架，已勾选");
+        TextView label = Ui.text(c, "系统框架", 15, Ui.TEXT, true);
+        row.addView(label, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(check);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = Ui.dp(c, 16);
+        card.addView(row, rlp);
+
+        LinearLayout buttons = Ui.row(c);
+        TextView cancel = Ui.bigButton(c, "取消", false);
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        LinearLayout.LayoutParams cancelLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cancelLp.rightMargin = Ui.dp(c, 10);
+        buttons.addView(cancel, cancelLp);
+        TextView restart = Ui.bigButton(c, "重启", true);
+        buttons.addView(restart, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = Ui.dp(c, 20);
+        card.addView(buttons, blp);
+
+        row.setOnClickListener(v -> {
+            checked[0] = !checked[0];
+            check.setChecked(checked[0]);
+            row.setContentDescription(checked[0] ? "系统框架，已勾选" : "系统框架，未勾选");
+            restart.setEnabled(checked[0]);
+            restart.setAlpha(checked[0] ? 1f : 0.4f);
+        });
+        restart.setOnClickListener(v -> {
+            if (!checked[0]) {
+                return;
+            }
+            dialog.dismiss();
+            if (onRestart != null) {
+                onRestart.run();
+            }
+        });
+
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM);
+        clp.leftMargin = Ui.dp(c, 12);
+        clp.rightMargin = Ui.dp(c, 12);
+        clp.bottomMargin = Ui.dp(c, 10);
+        root.addView(card, clp);
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int bottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+            clp.bottomMargin = Ui.dp(c, 10) + bottom;
+            card.setLayoutParams(clp);
+            return insets;
+        });
+
+        dialog.setContentView(root);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            window.setDimAmount(0.55f);
+            window.setGravity(Gravity.BOTTOM);
+            window.setWindowAnimations(R.style.SheetAnimation);
+            window.setDecorFitsSystemWindows(false);
+        }
+        dialog.show();
+        if (window != null) {
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
+        }
+        root.requestApplyInsets();
     }
 
     // ------------------------------------------------------------------ internals

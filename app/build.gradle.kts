@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.pangy94.hypervolume"
         minSdk = 31
         targetSdk = 37
-        versionCode = 77
-        versionName = "3.3.0"
+        versionCode = 82
+        versionName = "3.5.3"
     }
 
     buildTypes {

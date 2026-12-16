@@ -1,8 +1,12 @@
 package io.github.pangy94.hypervolume;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -70,6 +74,13 @@ public class MainActivity extends Activity {
     private TextView aboutState;
     private ScrollView aboutScroll;
     private String pendingDiagnostics;
+    private LinearLayout supportCard;
+    private TextView updateSubtitleView;
+    private TextView updateBadgeView;
+    private UpdateChecker.Release latestRelease;
+    private boolean checkingUpdate;
+    private boolean manualUpdateCheck;
+    private boolean updateStateRestored;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -92,6 +103,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         render();
+        maybeAutoCheck();
     }
 
     // ------------------------------------------------------------------ shell
@@ -187,12 +199,32 @@ public class MainActivity extends Activity {
     private View createHome() {
         ScrollView scroll = page();
         LinearLayout col = pageBody(scroll);
-        col.addView(Ui.pageTitle(this, "主页"));
+
+        FrameLayout header = new FrameLayout(this);
+        LinearLayout titles = Ui.column(this);
+        titles.addView(Ui.pageTitle(this, "主页"));
         TextView brand = Ui.text(this, "HyperVolume", 19, Ui.TEXT, true);
         LinearLayout.LayoutParams brandLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         brandLp.topMargin = Ui.dp(this, 2);
-        col.addView(brand, brandLp);
+        titles.addView(brand, brandLp);
+        header.addView(titles, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        ImageView restart = new ImageView(this);
+        restart.setImageResource(R.drawable.ic_restart_scope);
+        restart.setColorFilter(Ui.alpha(Ui.TEXT, 0xB0));
+        restart.setContentDescription("重启作用域");
+        restart.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int touch = Ui.dp(this, 44);
+        restart.setPadding(Ui.dp(this, 7), Ui.dp(this, 7),
+                Ui.dp(this, 7), Ui.dp(this, 7));
+        restart.setBackground(Ui.rippleMask(Ui.ACCENT,
+                Ui.roundRect(Ui.SURFACE, touch / 2f, 0, 0)));
+        restart.setOnClickListener(v -> showRestartSheet());
+        header.addView(restart, new FrameLayout.LayoutParams(touch, touch,
+                Gravity.TOP | Gravity.END));
+        col.addView(header);
         Ui.gap(this, col, 20);
 
         heroCard = Ui.tintCard(this, Ui.GOOD);
@@ -283,11 +315,13 @@ public class MainActivity extends Activity {
         Ui.addCard(col, about);
 
         col.addView(Ui.sectionLabel(this, "支持"));
-        LinearLayout links = Ui.card(this);
-        links.addView(link("运行诊断", "播放列表、压低状态与错误", this::showDiagnostics));
-        links.addView(link("使用说明", "规则与安装步骤", this::showHelp));
-        links.addView(link("检查 LSPosed 作用域", "确认模块只在系统框架生效", this::showScopeHelp));
-        Ui.addCard(col, links);
+        supportCard = Ui.card(this);
+        supportCard.addView(createUpdateRow());
+        supportCard.addView(link("运行诊断", "播放列表、压低状态与错误", this::showDiagnostics));
+        supportCard.addView(link("使用说明", "规则与安装步骤", this::showHelp));
+        supportCard.addView(link("检查 LSPosed 作用域", "确认模块只在系统框架生效",
+                this::showScopeHelp));
+        Ui.addCard(col, supportCard);
         root.addView(col, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -442,8 +476,208 @@ public class MainActivity extends Activity {
         return row;
     }
 
+    private View createUpdateRow() {
+        LinearLayout row = Ui.row(this);
+        row.setPadding(Ui.dp(this, 4), Ui.dp(this, 13), Ui.dp(this, 4), Ui.dp(this, 13));
+        LinearLayout texts = Ui.column(this);
+        LinearLayout titleRow = Ui.row(this);
+        titleRow.addView(Ui.text(this, "检测版本更新", 15, Ui.TEXT, true),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        updateBadgeView = Ui.text(this, "有更新", 12, Ui.ACCENT, true);
+        updateBadgeView.setPadding(Ui.dp(this, 8), Ui.dp(this, 3),
+                Ui.dp(this, 8), Ui.dp(this, 3));
+        updateBadgeView.setBackground(Ui.roundRect(
+                Ui.alpha(Ui.ACCENT, 0x14), Ui.dp(this, 10), 0, 0));
+        updateBadgeView.setVisibility(View.GONE);
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        badgeLp.rightMargin = Ui.dp(this, 8);
+        titleRow.addView(updateBadgeView, badgeLp);
+        texts.addView(titleRow);
+        updateSubtitleView = Ui.text(this, "当前版本 " + Bridge.VERSION_NAME + " · 点击检查",
+                12, Ui.DIM, false);
+        texts.addView(updateSubtitleView);
+        row.addView(texts, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(Ui.icon(this, R.drawable.ic_chevron, Ui.FAINT, 16));
+        row.setOnClickListener(v -> onUpdateRowClick());
+        return row;
+    }
+
     private LinearLayout.LayoutParams weight() {
         return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+    }
+
+    // ------------------------------------------------------------------ update
+
+    /** Checks GitHub at most once every 6 hours, without blocking the UI. */
+    private void maybeAutoCheck() {
+        restoreUpdateState();
+        if (checkingUpdate) {
+            return;
+        }
+        long last = prefs().getLong("update_checked_at", 0L);
+        if (last > 0 && System.currentTimeMillis() - last < 6L * 60L * 60L * 1000L) {
+            return;
+        }
+        checkForUpdate();
+    }
+
+    private android.content.SharedPreferences prefs() {
+        return getSharedPreferences(Bridge.PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** Shows the last known result right away, then refreshes it in the background. */
+    private void restoreUpdateState() {
+        if (updateStateRestored) {
+            return;
+        }
+        updateStateRestored = true;
+        String name = prefs().getString("update_latest_name", null);
+        if (name == null || name.isEmpty()) {
+            return;
+        }
+        latestRelease = new UpdateChecker.Release(
+                prefs().getInt("update_latest_code", 0), name, "",
+                prefs().getString("update_latest_url", ""), "");
+        applyUpdateState(latestRelease.isNewerThanCurrent());
+    }
+
+    /** Updates the permanent "检测版本更新" row: badge + subtitle when a newer release exists. */
+    private void applyUpdateState(boolean newer) {
+        if (updateSubtitleView == null || updateBadgeView == null) {
+            return;
+        }
+        if (newer && latestRelease != null) {
+            updateBadgeView.setVisibility(View.VISIBLE);
+            updateSubtitleView.setText("发现新版本 " + latestRelease.versionName + " · 点击查看");
+            return;
+        }
+        updateBadgeView.setVisibility(View.GONE);
+        boolean checked = prefs().getLong("update_checked_at", 0L) > 0L;
+        updateSubtitleView.setText("当前版本 " + Bridge.VERSION_NAME
+                + (checked ? " · 已是最新" : " · 点击检查"));
+    }
+
+    private void onUpdateRowClick() {
+        if (latestRelease != null && latestRelease.isNewerThanCurrent()) {
+            showUpdateDialog();
+            return;
+        }
+        if (checkingUpdate) {
+            manualUpdateCheck = true;
+            return;
+        }
+        manualUpdateCheck = true;
+        checkForUpdate();
+    }
+
+    private void showUpdateDialog() {
+        if (latestRelease == null) {
+            return;
+        }
+        String message = "当前版本：" + Bridge.VERSION_NAME
+                + "\n最新版本：" + latestRelease.versionName
+                + "\n\n点击按钮前往对应 GitHub 仓库下载新版本。";
+        UiDialog.show(this, "发现新版本 " + latestRelease.versionName, message,
+                "前往 GitHub 更新", this::openLatestDownload, "稍后");
+    }
+
+    private void checkForUpdate() {
+        if (checkingUpdate) {
+            return;
+        }
+        checkingUpdate = true;
+        if (updateSubtitleView != null
+                && !(latestRelease != null && latestRelease.isNewerThanCurrent())) {
+            updateSubtitleView.setText("正在检查更新…");
+        }
+        UpdateChecker.check((release, message) -> {
+            checkingUpdate = false;
+            boolean manual = manualUpdateCheck;
+            manualUpdateCheck = false;
+            if (release == null) {
+                if (latestRelease != null) {
+                    applyUpdateState(latestRelease.isNewerThanCurrent());
+                } else {
+                    applyUpdateState(false);
+                }
+                if (manual) {
+                    Ui.toast(this, "检查更新失败，请稍后重试");
+                }
+                return;
+            }
+            latestRelease = release;
+            boolean newer = release.isNewerThanCurrent();
+            prefs().edit()
+                    .putLong("update_checked_at", System.currentTimeMillis())
+                    .putString("update_latest_name", release.versionName)
+                    .putInt("update_latest_code", release.versionCode)
+                    .putString("update_latest_url", release.pageUrl)
+                    .apply();
+            applyUpdateState(newer);
+            if (manual) {
+                if (newer) {
+                    showUpdateDialog();
+                } else {
+                    Ui.toast(this, "已是最新版本");
+                }
+            }
+        });
+    }
+
+    private void openLatestDownload() {
+        String url = latestRelease == null ? "" : latestRelease.pageUrl;
+        openDownloadPage(url);
+    }
+
+    /**
+     * Opens the release page in a real browser. A bare ACTION_VIEW would let apps that
+     * register http(s) filters (short-video clients do) swallow the link, so common
+     * browsers are tried by package name first and a chooser is the last resort.
+     */
+    private void openDownloadPage(String url) {
+        if (url == null || url.isEmpty()) {
+            url = UpdateChecker.DOWNLOAD_PAGE;
+        }
+        Intent base = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        String[] browsers = {
+                "com.android.chrome",
+                "com.android.browser",
+                "com.miui.browser",
+                "org.mozilla.firefox",
+                "com.microsoft.emmx",
+                "com.quark.browser",
+                "com.UCMobile",
+                "com.tencent.mtt",
+        };
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            for (String pkg : browsers) {
+                Intent candidate = new Intent(base);
+                candidate.setPackage(pkg);
+                if (candidate.resolveActivity(pm) != null) {
+                    startActivity(candidate);
+                    return;
+                }
+            }
+            startActivity(Intent.createChooser(base, "打开下载页面"));
+        } catch (Throwable t) {
+            copyToClipboard(url);
+            UiDialog.info(this, "打开链接失败",
+                    "已复制下载地址到剪贴板，请用浏览器打开：\n\n" + url);
+        }
+    }
+
+    private void copyToClipboard(String text) {
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) {
+                cm.setPrimaryClip(ClipData.newPlainText("HyperVolume", text));
+            }
+        } catch (Throwable ignored) {
+            // clipboard is best effort
+        }
     }
 
     // ------------------------------------------------------------------ state
@@ -806,8 +1040,9 @@ public class MainActivity extends Activity {
                 + "50% 表示把后台声音压到原来的一半，不是把系统媒体音量调成 50%。\n\n安装\n");
         sb.append(numbered(new String[]{
                 "安装 APK。",
-                "LSPosed 启用模块，作用域勾「系统框架」和「Android 系统」。",
-                "首次重启一次；之后更新 APK 会自动热重载。"}, 1));
+                "LSPosed 启用模块，作用域只勾「系统框架」。",
+                "首次修改作用域后点主页右上角的快捷重启软重启（需 root），"
+                        + "或手动重启手机；之后更新 APK 会自动热重载。"}, 1));
         UiDialog.show(this, "使用说明", sb, "知道了", null, null);
     }
 
@@ -815,11 +1050,42 @@ public class MainActivity extends Activity {
         SpannableStringBuilder sb = new SpannableStringBuilder();
         sb.append(numbered(new String[]{
                 "LSPosed → 模块 → 启用「HyperVolume」。",
-                "点进模块，作用域勾「系统框架」和「Android 系统」。",
-                "首次修改后重启一次。",
+                "点进模块，作用域只勾「系统框架」。",
+                "首次修改后点主页右上角的快捷重启（需 root），或手动重启手机。",
                 "概览页显示「已生效」。"}, 1));
         sb.append("\n仍无效：LSPosed → 日志，搜索 HyperVolume。");
         UiDialog.show(this, "检查 LSPosed 作用域", sb, "知道了", null, null);
+    }
+
+    private void showRestartSheet() {
+        UiDialog.restartScope(this, this::restartScope);
+    }
+
+    private void restartScope() {
+        Ui.toast(this, "正在请求 root 权限…");
+        new Thread(() -> {
+            try {
+                String command = "if [ \"$(getprop init.svc.zygote_secondary)\" = \"running\" ]; then"
+                        + " setprop ctl.restart zygote_secondary; fi;"
+                        + " setprop ctl.restart zygote";
+                // Let the shell resolve su at execution time, so root-manager su
+                // wrappers work regardless of what Java can see on its PATH.
+                Process p = new ProcessBuilder("/system/bin/sh", "-c",
+                        "su -c '" + command + "'")
+                        .redirectErrorStream(true).start();
+                int code = p.waitFor();
+                if (code != 0) {
+                    android.util.Log.w("HyperVolume", "restart scope failed, exit=" + code);
+                    runOnUiThread(() -> Ui.toast(this,
+                            "重启作用域失败：请先在 root 管理器中为 HyperVolume"
+                                    + "开启「超级用户」权限，或手动重启手机"));
+                }
+            } catch (Throwable t) {
+                android.util.Log.w("HyperVolume", "restart scope failed", t);
+                runOnUiThread(() -> Ui.toast(this,
+                        "重启作用域失败：请确认已授予 HyperVolume root 权限，或手动重启手机"));
+            }
+        }, "restart-scope").start();
     }
 
     // ------------------------------------------------------------------ helpers

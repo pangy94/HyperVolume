@@ -31,8 +31,8 @@ public final class Bridge {
     public static final String SETTINGS_DIAG = "multi_volume_diag_v1";
     public static final String SETTINGS_LOG = "multi_volume_log_v1";
 
-    public static final String VERSION_NAME = "3.3.0";
-    public static final int VERSION_CODE = 77;
+    public static final String VERSION_NAME = "3.5.3";
+    public static final int VERSION_CODE = 82;
 
     private Bridge() {
     }
