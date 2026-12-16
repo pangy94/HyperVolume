@@ -141,7 +141,8 @@ public final class UiDialog {
     public static void restartScope(Context c, Runnable onRestart) {
         LinearLayout card = card(c, "重启作用域");
         TextView hint = Ui.text(c,
-                "软重启会短暂黑屏并锁屏，未保存的应用状态可能丢失。",
+                "会重启 Android 系统框架（类似重启手机），出现开机动画并需要重新解锁；"
+                        + "不会重启内核，未保存的应用状态可能丢失。",
                 13, Ui.DIM, false);
         hint.setLineSpacing(Ui.dp(c, 3), 1f);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
