@@ -1,11 +1,12 @@
 # Changelog
 
 ## 3.5.3
-- Add a quick restart entry at the top-right of Home. Confirming soft-restarts the
-  Android framework via root, so a changed LSPosed scope takes effect without
-  rebooting the phone. The kernel is not rebooted, but apps close while the
-  framework reloads; first use requires granting HyperVolume superuser access in
-  the root manager.
+- Add a quick restart entry at the top-right of Home. Confirming restarts the
+  Android framework via root, so a changed LSPosed scope takes effect; it behaves
+  like a phone reboot (boot animation appears and a first unlock is required),
+  though the kernel is not rebooted. Apps close while the framework reloads and
+  unsaved state may be lost; first use requires granting HyperVolume superuser
+  access in the root manager.
 - Remove the unused `android` scope from `scope.list` and clean README/help text so
   the install guide only asks for the System Framework scope.
 - Bump to 3.5.3 (versionCode 82).
