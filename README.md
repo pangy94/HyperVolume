@@ -101,9 +101,13 @@
 - 确认系统设置里允许“多应用同时发声”；
 - 如果某个 App 自己把音量调回去，模块无法控制它的内部行为。
 
-### 想反馈问题
+### 遇到问题 / 想反馈 Bug
 
-打开 HyperVolume → 关于 → **运行诊断** → **导出日志**，把文件发出来即可。日志只保存在本机，不会自动上传。
+反馈统一在 GitHub Issues 处理：
+
+1. 打开 HyperVolume → 关于 → **运行诊断** → **导出日志**，保存生成的日志文件（日志只保存在本机，不会自动上传；应用内「关于 → 问题反馈」也有同样的快捷入口）；
+2. 前往 [GitHub Issues](https://github.com/pangy94/HyperVolume/issues) 新建 Issue，说明问题现象、复现步骤、机型和系统版本，并把日志文件作为附件上传；
+3. Xposed 商店页面仅作展示与下载，不接收 Issue 反馈。
 
 ## 隐私
 
@@ -117,8 +121,9 @@
 
 - 最新版本：https://github.com/pangy94/HyperVolume/releases/latest
 - Xposed 官方仓库：https://modules.lsposed.org/module/io.github.pangy94.hypervolume/
+- 问题反馈：https://github.com/pangy94/HyperVolume/issues
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 当前版本：**3.5.8**
+- 当前版本：**3.5.14**
 - 打开应用会在后台自动检查更新（6 小时内不重复）；「关于 → 支持」中常驻「检测版本更新」一行，有新版本时显示「有更新」，点击后会弹出更新窗口，可前往 GitHub 仓库下载。
 
 维护者：发布新版本请按 [docs/releasing.md](docs/releasing.md) 同时同步个人 GitHub 仓库与 Xposed 官方仓库。
