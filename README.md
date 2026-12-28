@@ -113,9 +113,12 @@
 ## 下载与更新
 
 - 最新版本：https://github.com/pangy94/HyperVolume/releases/latest
+- Xposed 官方仓库：https://modules.lsposed.org/module/io.github.pangy94.hypervolume/
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 当前版本：**3.5.3**
+- 当前版本：**3.5.8**
 - 打开应用会在后台自动检查更新（6 小时内不重复）；「关于 → 支持」中常驻「检测版本更新」一行，有新版本时显示「有更新」，点击后会弹出更新窗口，可前往 GitHub 仓库下载。
+
+维护者：发布新版本请按 [docs/releasing.md](docs/releasing.md) 同时同步个人 GitHub 仓库与 Xposed 官方仓库。
 
 ## 开源协议
 
